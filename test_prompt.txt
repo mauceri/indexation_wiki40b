@@ -1,0 +1,1 @@
+Extract entities. Return JSON list of objects {id, expressions}.
