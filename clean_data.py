@@ -3,11 +3,13 @@ import ast
 import argparse
 from tqdm import tqdm
 import os
+import codecs
 
 def clean_content(content_str):
     """
-    Cleans the content string which is a string representation of bytes.
+    Cleans the content string which is a string representation of bytes or double-escaped string.
     E.g. "b'\\n\\nTitle\\n\\nText...'" -> "Title\n\nText..."
+         "\\xc3\\xa9" -> "é"
     """
     if not content_str:
         return ""
@@ -20,9 +22,21 @@ def clean_content(content_str):
             if isinstance(byte_content, bytes):
                 return byte_content.decode('utf-8', errors='replace')
     except Exception as e:
-        # Fallback or error logging?
-        # For now, let's try to just return as is or strip the b'' wrapper manually if ast fails
         pass
+
+    # Try to fix double-escaped utf-8 characters (e.g. \xc3\xa9)
+    if "\\x" in content_str:
+        try:
+            # unicode_escape decodes \xNN to the corresponding character (0-255)
+            # This turns the string \xc3\xa9 into two characters: Ã (0xC3) and © (0xA9)
+            # which is essentially Latin-1 decoding of the UTF-8 bytes.
+            temp = codecs.decode(content_str, 'unicode_escape')
+            
+            # Now we encode back to latin-1 single bytes, then decode as utf-8
+            return temp.encode('latin-1').decode('utf-8')
+        except Exception:
+            # If any step fails (e.g. not valid latin-1 or not valid utf-8 after), return original
+            pass
 
     # Fallback: maybe it's just a normal string?
     return content_str
