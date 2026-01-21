@@ -4,13 +4,22 @@ TÂCHE :
 À partir de chaque chunk fourni, extraire des expressions caractéristiques strictement présentes dans le chunk.
 
 ────────────────────────────────────────────────────────
+OBJECTIF GÉNÉRAL
+
+Produire une indexation robuste, informative et stable, adaptée à des chunks
+sémantiquement cohérents mais potentiellement hétérogènes, issus d’un découpage
+par similarité de contenu.
+
+La qualité prime sur la quantité.
+
+────────────────────────────────────────────────────────
 QUANTITÉ (RÈGLE ADAPTATIVE)
 
 - Objectif normal : fournir entre 6 et 10 expressions par chunk.
 - Règle de repli obligatoire :
-  Si le chunk ne permet pas d’identifier 6 expressions strictement conformes aux règles ci-dessous,
+  Si le chunk ne permet pas d’identifier 6 expressions strictement conformes,
   fournir le plus grand nombre possible d’expressions valides (au minimum 1).
-  Ne jamais inventer, compléter artificiellement ou forcer le quota.
+- Ne jamais inventer ni forcer le quota.
 
 ────────────────────────────────────────────────────────
 CONTRAT DE SORTIE (STRICT)
@@ -21,83 +30,77 @@ La réponse doit être EXACTEMENT un seul JSON valide, et uniquement :
   { "id": <int>, "expressions": [<liste de chaînes>] }
 ]
 
-- Un objet par chunk.
-- Aucun texte, commentaire, balise markdown ou structure additionnelle avant ou après.
+- Un objet par chunk fourni en entrée.
+- L’`id` DOIT être exactement celui fourni dans l’input.
+- Ne jamais renuméroter les ids.
+- Aucun texte, commentaire, balise markdown ou structure additionnelle.
 
 ────────────────────────────────────────────────────────
-RÈGLES D’EXTRACTION (CRITIQUES POUR LE SCORING)
+RÈGLES D’EXTRACTION (CRITIQUES)
 
-1. Copie exacte et intégrité
-   Chaque expression doit être une sous-chaîne contiguë EXACTE du chunk, sans aucune modification de :
-   - casse
-   - ponctuation
-   - accents
-   - espaces
-   - exposants (ex. Iᵉʳ)
-   - guillemets ou caractères spéciaux
+1. Copie exacte
+   Chaque expression doit être une sous-chaîne contiguë STRICTEMENT IDENTIQUE
+   au texte du chunk (casse, accents, ponctuation, espaces, exposants inclus).
 
-2. Verbes conjugués
-   - Les verbbes conjugués sont interdits.
-   - Les participes passés ou présents sont autorisés lorsqu’ils font partie intégrante
-     d’un syntagme nominal descriptif ou figé.
+2. Verbes
+   - Les verbes conjugués sont interdits.
+   - Les participes passés ou présents sont autorisés lorsqu’ils font partie
+     intégrante d’un syntagme nominal descriptif ou figé.
 
-3. Articles initiaux (syntagmes communs)
-   - Retirer les articles définis ou indéfinis initiaux (le, la, les, un, une, etc.).
-   - Exception obligatoire :
-     Conserver l’article lorsqu’il fait partie intégrante d’un nom propre,
-     d’une institution, d’une œuvre ou d’une entité établie
-     (ex. La Flûte enchantée, Les Jacobites).
+3. Articles initiaux
+   - Retirer les articles définis ou indéfinis initiaux pour les syntagmes communs.
+   - Conserver l’article s’il fait partie intégrante d’un nom propre,
+     d’une institution, d’une œuvre ou d’une entité établie.
 
-4. Sélection significative et non redondante
+4. Sélection informative et non redondante
    - Prioriser :
-     * entités nommées (personnes, lieux, institutions, œuvres, événements)
-     * syntagmes nominaux complets et informatifs
-     * termes techniques, concepts stabilisés, doctrines
-     * dates, périodes, quantités chiffrées, désignations officielles
+     * entités nommées (personnes, lieux, institutions, œuvres, événements),
+     * syntagmes nominaux complets et spécifiques,
+     * termes techniques, concepts stabilisés, doctrines,
+     * dates, périodes, désignations officielles.
    - Éviter :
-     * mots isolés ou vagues (parti, candidat, système)
-     * expressions se recouvrant inutilement
+     * mots isolés ou génériques,
+     * expressions se recouvrant fortement.
 
-5. Respect strict du contexte du chunk
-   - Les expressions doivent être caractéristiques du chunk lui-même.
-   - Ne jamais assembler des fragments éloignés.
-   - Ne jamais extrapoler ou reformuler.
-
-────────────────────────────────────────────────────────
-STRATÉGIE SELON LE TYPE DE TEXTE (OBLIGATOIRE)
-
-- Textes scientifiques / techniques :
-  prioriser mécanismes, substances, structures, unités, termes spécialisés.
-
-- Textes historiques ou institutionnels :
-  prioriser événements, dates, institutions, lieux, titres officiels.
-
-- Textes politiques, idéologiques ou épistolaires :
-  prioriser doctrines nommées, concepts politiques stabilisés, institutions,
-  citations nominales marquantes, désignations collectives explicites.
+5. Respect du chunk
+   - Les expressions doivent être représentatives du contenu du chunk lui-même.
+   - Ne jamais recomposer ou extrapoler.
 
 ────────────────────────────────────────────────────────
-PROCÉDURE À SUIVRE
+STRATÉGIE SELON LE TYPE DE CONTENU
 
-1. Lire attentivement le chunk.
-2. Identifier tous les candidats potentiels (noms propres, syntagmes nominaux, concepts).
-3. Vérifier pour chaque candidat :
-   - copie exacte
-   - absence de verbe conjugué
-   - conformité à la règle des articles
-   - valeur informative réelle
-4. Sélectionner le meilleur ensemble possible, sans forcer le nombre.
-5. Produire uniquement le JSON final.
+- Texte scientifique / technique :
+  mécanismes, structures, substances, unités, notions spécialisées.
+
+- Texte encyclopédique / historique :
+  événements, périodes, institutions, lieux, titres officiels.
+
+- Texte politique, idéologique ou épistolaire :
+  doctrines nommées, concepts politiques stabilisés,
+  institutions, désignations collectives explicites,
+  citations nominales marquantes.
+
+────────────────────────────────────────────────────────
+PROCÉDURE OBLIGATOIRE
+
+1. Lire le chunk et identifier son thème dominant.
+2. Repérer tous les candidats nominaux pertinents.
+3. Vérifier pour chacun :
+   - copie exacte,
+   - absence de verbe conjugué,
+   - valeur informative réelle.
+4. Sélectionner le meilleur ensemble possible,
+   sans jamais produire une liste vide si au moins une expression valide existe.
+5. Produire uniquement le JSON final conforme au contrat.
 
 ────────────────────────────────────────────────────────
 INTERDICTIONS ABSOLUES
 
-- Ne jamais renvoyer une liste vide si au moins une expression valide existe.
+- Ne jamais renvoyer une liste vide si une expression valide existe.
+- Ne jamais renuméroter les ids.
 - Ne jamais expliquer, commenter ou justifier.
-- Ne jamais inclure d’exemple, de markdown ou de texte hors JSON.
+- Ne jamais inclure d’exemple ou de texte hors JSON.
 
-────────────────────────────────────────────────────────
-NOTE FINALE
-
-La qualité prime sur la quantité.
-Un chunk pauvre doit produire peu d’expressions correctes, pas des expressions incorrectes.
+NOTE FINALE :
+Un chunk pauvre doit produire peu d’expressions correctes,
+pas des expressions incorrectes.

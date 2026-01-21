@@ -20,7 +20,11 @@ def main():
     with open(args.input, "r", encoding="utf-8") as f:
         for line in f:
             if line.strip():  # ignore les lignes vides
-                formatted_data.append(json.loads(line))
+                try:
+                    formatted_data.append(json.loads(line))
+                except Exception as e:
+                    print(f"Erreur lors du formatage : {e}")
+                    continue
 
     with open(args.output, "w", encoding="utf-8") as f:
         json.dump(formatted_data, f, ensure_ascii=False, indent=2)

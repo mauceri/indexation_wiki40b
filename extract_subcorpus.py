@@ -43,7 +43,7 @@ def extract_random_subcorpus(input_file, output_file, num_lines):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description="Extract a random sub-corpus from a JSONL file.")
     parser.add_argument("--input", default="data/corpus_wiki40b_fr_clean.jsonl", help="Input JSONL file path")
-    parser.add_argument("--output", help="Output JSONL file path (default: data/subcorpus_<N>.jsonl)")
+    parser.add_argument("--output", default="data/corpus_wiki40b_fr_clean_.jsonl", help="Output JSONL file path (default: data/subcorpus_<N>.jsonl)")
     parser.add_argument("num_lines", type=int, help="Number of lines to extract")
     
     args = parser.parse_args()
