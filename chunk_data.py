@@ -31,6 +31,9 @@ from tqdm import tqdm
 import nltk
 from sentence_transformers import SentenceTransformer
 
+# ROCm iGPU (ex. Ryzen 680M) a parfois besoin de l'override pour matcher l'arch.
+os.environ.setdefault("HSA_OVERRIDE_GFX_VERSION", "10.3.0")
+
 
 # ----------------------------
 # NLTK
